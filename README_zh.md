@@ -6,7 +6,15 @@
 
 [English Documentation](./README.md)
 
-Impact 是一款强大的 CLI 工具，用于分析多语言项目中代码变更的影响范围。通过构建调用图、追踪依赖关系和识别受影响的测试，帮助您理解代码变更的影响半径。
+Impact 在合并前展示代码变更可能影响什么：受影响的调用方、需要运行的测试、公开契约变化和审查风险。支持 Go、Java、JavaScript、TypeScript、Rust 和 Python 项目。
+
+## OpenClaw Skill
+
+```bash
+clawhub install @albert-lv/impact
+```
+
+[Code Impact Analyzer Skill](https://clawhub.ai/albert-lv/impact) 为 Agent 提供完整的 PR 审查流程。先安装 `impact` CLI 和 Git，然后在仓库中运行 `impact analyze --diff origin/main...HEAD`。
 
 ## 🎯 特性
 
@@ -17,7 +25,7 @@ Impact 是一款强大的 CLI 工具，用于分析多语言项目中代码变�
 - **智能影响分析**：识别受影响的调用方、破坏性变更和风险等级
 - **测试映射**：根据变更自动查找需要运行的测试
 - **多种输出格式**：终端文本、JSON、Mermaid 图表和 Markdown
-- **AI Agent 集成**：包含 Claude Code skill 文档，支持 AI 辅助分析
+- **AI Agent 集成**：既可通过 ClawHub 用于 OpenClaw，也可作为 Claude Code 本地 Skill 使用
 
 ### 支持语言 / 框架
 
@@ -31,7 +39,11 @@ Impact 是一款强大的 CLI 工具，用于分析多语言项目中代码变�
 
 ## 📦 安装
 
-### 源码编译（推荐）
+### 预编译二进制
+
+带标签的 Release 会在 [Releases 页面](https://github.com/nano-harness/impact-analyzer/releases)提供各平台的 `impact` 压缩包和 SHA256 校验文件。下载匹配操作系统与架构的压缩包，解压后将 `impact` 放入 `PATH`。标签匹配 `v*` 时，由 [`release.yml`](.github/workflows/release.yml) 构建发布文件。
+
+### 源码编译
 
 需要 Go 1.25 或更高版本。
 

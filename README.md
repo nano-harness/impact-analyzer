@@ -6,7 +6,15 @@
 
 [中文文档](./README_zh.md)
 
-Impact is a powerful CLI tool for analyzing code change impact across multi-language projects. It helps you understand the blast radius of your code changes by building call graphs, tracking dependencies, and identifying affected tests.
+Impact shows what a code change can break before you merge it: affected callers, tests that need to run, public contract changes, and review risk across Go, Java, JavaScript, TypeScript, Rust, and Python projects.
+
+## OpenClaw Skill
+
+```bash
+clawhub install @albert-lv/impact
+```
+
+The [Code Impact Analyzer skill](https://clawhub.ai/albert-lv/impact) gives an agent a complete PR review workflow. Install the `impact` CLI and Git first, then run `impact analyze --diff origin/main...HEAD` in a repository.
 
 ## 🎯 Features
 
@@ -17,7 +25,7 @@ Impact is a powerful CLI tool for analyzing code change impact across multi-lang
 - **Smart Impact Analysis**: Identifies affected callers, breaking changes, and risk levels
 - **Test Mapping**: Automatically finds which tests need to run based on changes
 - **Multiple Output Formats**: Terminal text, JSON, Mermaid graphs, and Markdown
-- **AI Agent Integration**: Includes Claude Code skill documentation for AI-assisted analysis
+- **AI Agent Integration**: Available on OpenClaw through ClawHub and as a local Claude Code skill
 
 ### Supported Languages / Frameworks
 
@@ -31,7 +39,11 @@ Impact is a powerful CLI tool for analyzing code change impact across multi-lang
 
 ## 📦 Installation
 
-### Build from Source (recommended)
+### Prebuilt Binaries
+
+Tagged releases provide platform-specific `impact` archives and SHA256 checksums on the [Releases page](https://github.com/nano-harness/impact-analyzer/releases). Download the archive for your OS and architecture, unpack it, and place `impact` on your `PATH`. Release assets are built by [`release.yml`](.github/workflows/release.yml) for tags matching `v*`.
+
+### Build from Source
 
 Requires Go 1.25 or newer.
 
