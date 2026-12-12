@@ -19,11 +19,11 @@ jobs:
             goos: linux
             goarch: amd64
             output: bin/impact
-          - os: macos-13
+          - os: macos-15-intel
             goos: darwin
             goarch: amd64
             output: bin/impact
-          - os: macos-14
+          - os: macos-15
             goos: darwin
             goarch: arm64
             output: bin/impact
