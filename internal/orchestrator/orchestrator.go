@@ -298,7 +298,7 @@ func (o *Orchestrator) analyzeDiffWithSurfaceInternal(diffRef, diffText string, 
 	// extraction) in the background; addSurfaceDiff joins it at the end of the
 	// run, so the I/O-heavy load overlaps the whole analysis pipeline.
 	if withSurface {
-		o.startSurfaceContractLoad(diffRef, changedFiles)
+		o.startSurfaceContractLoad(diffRef, fileDiffs)
 	}
 
 	// 3. Build reverse import index for scope expansion (#19)
@@ -386,7 +386,7 @@ func (o *Orchestrator) analyzeDiffWithSurfaceInternal(diffRef, diffText string, 
 
 	// Optionally compute surface diff
 	if withSurface {
-		o.addSurfaceDiff(result, diffRef, changedFiles)
+		o.addSurfaceDiff(result, diffRef, fileDiffs)
 	}
 
 	return result, nil

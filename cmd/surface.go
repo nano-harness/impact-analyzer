@@ -69,9 +69,9 @@ func runSurface(cmd *cobra.Command, args []string) error {
 		return fmt.Errorf("failed to get repository root: %w", err)
 	}
 
-	// Get changed files from git
+	// Get the diff and changed files from git
 	gitOps := diff.NewGit(repoRoot)
-	changedFiles, err := gitOps.ChangedFiles(surfaceDiff)
+	diffText, changedFiles, err := gitOps.DiffWithChangedFiles(surfaceDiff)
 	if err != nil {
 		return fmt.Errorf("failed to get changed files: %w", err)
 	}
@@ -79,6 +79,17 @@ func runSurface(cmd *cobra.Command, args []string) error {
 	if len(changedFiles) == 0 {
 		fmt.Println("No files changed in the specified diff.")
 		return nil
+	}
+
+	fileDiffs, err := diff.ParseUnifiedDiff(diffText)
+	if err != nil {
+		return fmt.Errorf("failed to parse diff: %w", err)
+	}
+	oldFiles := make([]string, 0, len(fileDiffs))
+	newFiles := make([]string, 0, len(fileDiffs))
+	for _, fileDiff := range fileDiffs {
+		oldFiles = append(oldFiles, fileDiff.OldPath)
+		newFiles = append(newFiles, fileDiff.NewPath)
 	}
 
 	verboseLog("Found %d changed files", len(changedFiles))
@@ -98,12 +109,14 @@ func runSurface(cmd *cobra.Command, args []string) error {
 		fmt.Fprintf(cmd.ErrOrStderr(), "[surface] no extractor matched any of %d changed files (tried: %s)\n", len(changedFiles), strings.Join(contract.ExtractorNames(extractors), ", "))
 	}
 
-	// Extract base ref from diff (e.g., HEAD~1 from "HEAD~1" or "origin/master" from "origin/master...HEAD")
-	baseRef := parseBaseRef(surfaceDiff)
+	baseRef, err := gitOps.ResolveDiffBase(surfaceDiff)
+	if err != nil {
+		return fmt.Errorf("failed to resolve diff base: %w", err)
+	}
 	verboseLog("Base ref: %s", baseRef)
 
 	// Load contracts from old and new versions
-	oldContracts, newContracts, err := contract.LoadContractsForDiff(repoRoot, baseRef, changedFiles, extractors)
+	oldContracts, newContracts, err := contract.LoadContractsForDiffPaths(repoRoot, baseRef, oldFiles, newFiles, extractors)
 	if err != nil {
 		return fmt.Errorf("failed to load contracts: %w", err)
 	}
@@ -165,28 +178,6 @@ func selectExtractors() ([]contract.ContractExtractor, error) {
 
 	// No filters specified, use all registered extractors
 	return contract.All(), nil
-}
-
-// parseBaseRef extracts the base ref from a diff specification
-// Examples:
-//   - "HEAD~1" -> "HEAD~1"
-//   - "origin/master...HEAD" -> "origin/master"
-//   - "abc123..def456" -> "abc123"
-func parseBaseRef(diffSpec string) string {
-	// Handle three-dot notation (symmetric difference)
-	if strings.Contains(diffSpec, "...") {
-		parts := strings.Split(diffSpec, "...")
-		return parts[0]
-	}
-
-	// Handle two-dot notation (range)
-	if strings.Contains(diffSpec, "..") {
-		parts := strings.Split(diffSpec, "..")
-		return parts[0]
-	}
-
-	// Single ref (e.g., HEAD~1)
-	return diffSpec
 }
 
 // selectSurfaceReporter creates the appropriate surface reporter

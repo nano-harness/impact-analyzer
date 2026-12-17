@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.2] - 2026-12-17
+
+### Fixed
+
+- **Three-dot surface diffs**: `impact surface` and `impact analyze` now load old
+  contracts from the merge base for `A...B`, matching Git's diff semantics and
+  avoiding false removals for changes made only on the base branch.
+- **Renamed-file contract loading**: old contracts are loaded from the old path
+  and new contracts from the new path. Pure renames no longer report unchanged
+  routes as added, and renames with edits report only the actual contract changes.
+- **Empty affected-test JSON**: `impact test --format json` now emits `[]` when no
+  tests are affected; non-JSON output retains the friendly explanatory message.
+
 ## [0.6.1] - 2026-11-10
 
 ### Performance

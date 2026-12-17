@@ -87,7 +87,11 @@ func runTest(cmd *cobra.Command, args []string) error {
 	}
 
 	if len(affectedTests) == 0 {
-		fmt.Println("No affected tests found.")
+		if strings.EqualFold(format, "json") {
+			fmt.Println("[]")
+		} else {
+			fmt.Println("No affected tests found.")
+		}
 		return nil
 	}
 

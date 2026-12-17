@@ -209,17 +209,32 @@ func LoadContractsFromFiles(repoRoot string, files []string, extractors []Contra
 // LoadContractsForDiff loads contracts from both old (at ref) and new (working tree) versions
 // Returns (oldContracts, newContracts, error)
 func LoadContractsForDiff(repoRoot string, ref string, files []string, extractors []ContractExtractor) ([]*model.Contract, []*model.Contract, error) {
-	// Load old version from ref
-	oldContracts, err := LoadContractsAtRef(repoRoot, ref, files, extractors)
+	return LoadContractsForDiffPaths(repoRoot, ref, files, files, extractors)
+}
+
+// LoadContractsForDiffPaths loads old and new contracts using their respective
+// paths, which differ for renamed files. Empty paths are ignored for additions
+// and deletions.
+func LoadContractsForDiffPaths(repoRoot string, ref string, oldFiles, newFiles []string, extractors []ContractExtractor) ([]*model.Contract, []*model.Contract, error) {
+	oldContracts, err := LoadContractsAtRef(repoRoot, ref, nonEmptyPaths(oldFiles), extractors)
 	if err != nil {
 		return nil, nil, fmt.Errorf("failed to load contracts at ref %s: %w", ref, err)
 	}
 
-	// Load new version from working tree
-	newContracts, err := LoadContractsFromFiles(repoRoot, files, extractors)
+	newContracts, err := LoadContractsFromFiles(repoRoot, nonEmptyPaths(newFiles), extractors)
 	if err != nil {
 		return nil, nil, fmt.Errorf("failed to load contracts from working tree: %w", err)
 	}
 
 	return oldContracts, newContracts, nil
+}
+
+func nonEmptyPaths(paths []string) []string {
+	files := make([]string, 0, len(paths))
+	for _, path := range paths {
+		if path != "" {
+			files = append(files, path)
+		}
+	}
+	return files
 }
